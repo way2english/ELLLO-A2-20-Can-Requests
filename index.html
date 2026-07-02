@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A2-20 Can – Requests | Way2English</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#4361ee;--violet:#7c3aed;--teal:#0d9488;
+  --green:#16a34a;--red:#dc2626;
+  --bg:#f8fafc;--card:#fff;--text:#1e293b;
+  --muted:#64748b;--border:#e2e8f0;
+  --shadow:0 4px 24px rgba(67,97,238,.10);--radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--blue);text-decoration:none}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1e3a8a 0%,#4361ee 55%,#7c3aed 100%);padding:32px 24px 28px;text-align:center;color:#fff}
+.hero h1{font-size:clamp(20px,4vw,28px);font-weight:800;margin-bottom:6px}
+.hero p{font-size:14px;opacity:.85}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:20px;font-size:12px;font-weight:700;padding:3px 12px;margin-bottom:12px;letter-spacing:.5px}
+
+/* STEPPER */
+.stepper{display:flex;overflow-x:auto;gap:0;padding:0;background:#fff;border-bottom:1px solid var(--border);scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.step-btn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 14px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:11px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap}
+.step-btn .sicon{font-size:18px}
+.step-btn:hover{color:var(--blue)}
+.step-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.step-btn.done .sicon::after{content:'✓';font-size:10px;vertical-align:super;color:var(--green)}
+.step-btn.done{color:var(--green)}
+
+/* PANELS */
+.step-panel{display:none;padding:24px 16px;max-width:760px;margin:0 auto}
+.step-panel.active{display:block;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.card-title{font-size:16px;font-weight:800;margin-bottom:14px;color:var(--text)}
+.section-label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+
+/* WATCH */
+.vimeo-wrap{position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;margin-bottom:18px}
+.vimeo-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.conv-list{list-style:none;display:grid;gap:8px}
+.conv-list li{background:#f1f5f9;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.conv-list li span.num{background:var(--blue);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+
+/* VOCAB */
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.vocab-item{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vocab-word{font-weight:700;font-size:14px;flex:1}
+.vocab-ua{font-size:12px;color:var(--muted);margin-top:3px;font-weight:400}
+.speak-btn{background:none;border:none;cursor:pointer;font-size:18px;padding:2px}
+
+/* CONVERSATION */
+.conv-img{width:100%;border-radius:12px;margin-bottom:14px;max-height:220px;object-fit:cover}
+.quiz-q{margin-bottom:14px}
+.quiz-q p{font-size:14px;font-weight:700;margin-bottom:8px}
+.quiz-opts{display:flex;flex-direction:column;gap:6px}
+.quiz-opt{text-align:left;background:#f1f5f9;border:2px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;font-family:inherit;cursor:pointer;transition:all .15s;font-weight:600}
+.quiz-opt:hover:not(:disabled){background:#e0e7ff;border-color:var(--blue)}
+.quiz-opt.correct{background:#dcfce7;border-color:var(--green);color:var(--green)}
+.quiz-opt.wrong{background:#fee2e2;border-color:var(--red);color:var(--red)}
+.quiz-result{margin-top:10px;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;text-align:center}
+.quiz-result.pass{background:#dcfce7;color:var(--green)}
+.quiz-result.fail{background:#fef9c3;color:#92400e}
+
+/* PUZZLE */
+.pzl-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:14px;line-height:1.8}
+.pzl-word{font-weight:600}
+.pzl-sel{border:2px solid var(--blue);border-radius:8px;padding:3px 6px;font-family:inherit;font-size:13px;font-weight:600;background:#eff6ff;color:var(--blue);cursor:pointer;max-width:160px}
+.pzl-sel.ok{border-color:var(--green);background:#dcfce7;color:var(--green)}
+.pzl-sel.err{border-color:var(--red);background:#fee2e2;color:var(--red)}
+.pzl-audio-label{font-size:12px;color:var(--muted);margin:14px 0 4px;font-style:italic}
+.pzl-score{margin-top:8px;font-weight:700;font-size:14px}
+.check-btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;transition:opacity .2s}
+.check-btn:hover{opacity:.88}
+
+/* READING */
+.slide{display:none}.slide.active{display:block}
+.transcript{font-size:14px;line-height:1.9}
+.transcript p{margin-bottom:8px}
+.transcript strong{color:var(--blue)}
+.car-nav{display:flex;align-items:center;gap:12px;margin-top:16px;justify-content:center}
+.car-btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.car-btn:disabled{opacity:.35;cursor:default}
+.car-counter{font-size:13px;font-weight:700;color:var(--muted);min-width:50px;text-align:center}
+
+/* FLASHCARDS */
+.flip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.flip-card{height:110px;perspective:600px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.flip-front{background:linear-gradient(135deg,#1e3a8a,#4361ee);color:#fff}
+.flip-back{background:#fff;border:2px solid var(--border);transform:rotateY(180deg);color:var(--text)}
+.flip-front .fe{font-size:13px;font-weight:700;line-height:1.35}
+.flip-front .fhint{font-size:10px;opacity:.7;margin-top:5px}
+.flip-back .fu{font-size:13px;font-weight:700;color:var(--violet)}
+.flip-all-btn{background:var(--violet);color:#fff;border:none;border-radius:10px;padding:9px 20px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:14px}
+
+/* SPEAKING */
+.sp-card{background:#f8fafc;border-radius:12px;border:1px solid var(--border);padding:14px 16px;margin-bottom:10px}
+.sp-role{font-size:11px;font-weight:800;color:var(--violet);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.sp-text{font-size:14px;font-weight:600}
+.sp-blank{display:inline-block;width:260px;border-bottom:2px dashed var(--violet);color:var(--muted);font-size:13px;font-style:italic}
+.sp-interview-note{font-size:12px;color:var(--muted);font-style:italic;text-align:center;margin-bottom:14px;background:#f8fafc;padding:8px;border-radius:8px}
+
+/* FAB */
+.results-fab{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;border-radius:50px;padding:12px 20px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(67,97,238,.4);z-index:100;transition:transform .2s}
+.results-fab:hover{transform:scale(1.04)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:var(--radius);padding:28px;max-width:420px;width:90%;max-height:85vh;overflow-y:auto}
+.modal-box h2{font-size:18px;font-weight:800;margin-bottom:16px}
+.results-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px}
+.results-table th,.results-table td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.results-table th{background:#f1f5f9;font-weight:700}
+.results-total{font-size:18px;font-weight:800;text-align:center;margin-bottom:14px;padding:10px;background:#f1f5f9;border-radius:10px}
+.results-area{width:100%;height:130px;font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid var(--border);border-radius:8px;padding:8px;resize:none}
+.modal-close{margin-top:12px;width:100%;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">A2 · Урок 20</div>
+  <h1>🙋 Can — Requests</h1>
+  <p>Вчимось ввічливо просити і дозволяти</p>
+</div>
+
+<!-- STEPPER -->
+<div class="stepper" id="stepper"></div>
+
+<!-- PANELS -->
+<div id="panels">
+
+<!-- STEP 0: WATCH -->
+<div class="step-panel" id="panel-0">
+  <div class="card">
+    <div class="card-title">🎬 Дивимось і слухаємо</div>
+    <div class="vimeo-wrap">
+      <iframe src="https://player.vimeo.com/video/578761250" allowfullscreen></iframe>
+    </div>
+    <div class="section-label">4 розмови цього уроку</div>
+    <ul class="conv-list">
+      <li><span class="num">1</span>Currency Exchange — Tom Wilson показує документи</li>
+      <li><span class="num">2</span>Fast Food — замовлення в ресторані</li>
+      <li><span class="num">3</span>Office — запрошення на вечірку</li>
+      <li><span class="num">4</span>Café — замовлення кави</li>
+    </ul>
+  </div>
+</div>
+
+<!-- STEP 1: СЛОВА -->
+<div class="step-panel" id="panel-1">
+  <div class="card">
+    <div class="card-title">📚 Слова уроку</div>
+    <div class="vocab-grid" id="vocabGrid"></div>
+  </div>
+</div>
+
+<!-- STEP 2: CONV 1 -->
+<div class="step-panel" id="panel-2">
+  <div class="card">
+    <div class="card-title">🎧 Розмова 1 — Currency Exchange</div>
+    <img class="conv-img" src="A2-20-1-Can-Requests.jpg" alt="Conversation 1">
+    <audio id="aud1" controls style="display:block;width:100%;margin-bottom:20px;">
+      <source src="A2-20-1-Can-Requests.mp3">
+      <source src="https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-1-Can-Requests.mp3">
+    </audio>
+    <div id="quiz-container-0"></div>
+    <div class="quiz-result" id="qresult-0" style="display:none"></div>
+  </div>
+</div>
+
+<!-- STEP 3: CONV 2 -->
+<div class="step-panel" id="panel-3">
+  <div class="card">
+    <div class="card-title">🎧 Розмова 2 — Fast Food</div>
+    <img class="conv-img" src="A2-20-2-Can-Requests.jpg" alt="Conversation 2">
+    <audio id="aud2" controls style="display:block;width:100%;margin-bottom:20px;">
+      <source src="A2-20-2-Can-Requests.mp3">
+      <source src="https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-2-Can-Requests.mp3">
+    </audio>
+    <div id="quiz-container-1"></div>
+    <div class="quiz-result" id="qresult-1" style="display:none"></div>
+  </div>
+</div>
+
+<!-- STEP 4: CONV 3 -->
+<div class="step-panel" id="panel-4">
+  <div class="card">
+    <div class="card-title">🎧 Розмова 3 — Office Break Room</div>
+    <img class="conv-img" src="A2-20-3-Can-Requests.jpg" alt="Conversation 3">
+    <audio id="aud3" controls style="display:block;width:100%;margin-bottom:20px;">
+      <source src="A2-20-3-Can-Requests.mp3">
+      <source src="https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-3-Can-Requests.mp3">
+    </audio>
+    <div id="quiz-container-2"></div>
+    <div class="quiz-result" id="qresult-2" style="display:none"></div>
+  </div>
+</div>
+
+<!-- STEP 5: CONV 4 -->
+<div class="step-panel" id="panel-5">
+  <div class="card">
+    <div class="card-title">🎧 Розмова 4 — Café</div>
+    <img class="conv-img" src="A2-20-4-Can-Requests.jpg" alt="Conversation 4">
+    <audio id="aud4" controls style="display:block;width:100%;margin-bottom:20px;">
+      <source src="A2-20-4-Can-Requests.mp3">
+      <source src="https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-4-Can-Requests.mp3">
+    </audio>
+    <div id="quiz-container-3"></div>
+    <div class="quiz-result" id="qresult-3" style="display:none"></div>
+  </div>
+</div>
+
+<!-- STEP 6: PUZZLE -->
+<div class="step-panel" id="panel-6">
+  <div class="card">
+    <div class="card-title">🧩 Пазл — Вибери правильне слово</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Обери слово зі списку, щоб заповнити пропуск у розмові.</p>
+    <div id="pzl-container"></div>
+  </div>
+</div>
+
+<!-- STEP 7: ЧИТАННЯ -->
+<div class="step-panel" id="panel-7">
+  <div class="card">
+    <div class="card-title">📖 Читання — Перекладай усно</div>
+    <div id="reading-slides"></div>
+    <div class="car-nav">
+      <button class="car-btn" id="rprev" onclick="carNav('r',-1)" disabled>← Назад</button>
+      <span class="car-counter" id="rcounter">1 / 4</span>
+      <button class="car-btn" id="rnext" onclick="carNav('r',1)">Далі →</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 8: КАРТКИ -->
+<div class="step-panel" id="panel-8">
+  <div class="card">
+    <div class="card-title">🃏 Флеш-картки</div>
+    <button class="flip-all-btn" onclick="flipAll()">🔄 Перевернути всі</button>
+    <div class="flip-grid" id="flipGrid"></div>
+  </div>
+</div>
+
+<!-- STEP 9: ГОВОРИМО -->
+<div class="step-panel" id="panel-9">
+  <div class="card">
+    <div class="card-title">🗣️ Говоримо</div>
+    <div id="speaking-slides"></div>
+    <div class="car-nav">
+      <button class="car-btn" id="spprev" onclick="carNav('sp',-1)" disabled>← Назад</button>
+      <span class="car-counter" id="spcounter">1 / 4</span>
+      <button class="car-btn" id="spnext" onclick="carNav('sp',1)">Далі →</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /panels -->
+
+<!-- FAB -->
+<button class="results-fab" onclick="openResults()">📊 Результати <span id="fabScore">0/0</span></button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="resultsModal">
+  <div class="modal-box">
+    <h2>📊 Результати уроку</h2>
+    <table class="results-table">
+      <thead><tr><th>Вправа</th><th>Результат</th></tr></thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+    <div class="results-total" id="resultsTotal"></div>
+    <textarea class="results-area" id="resultsText" readonly></textarea>
+    <button class="modal-close" onclick="document.getElementById('resultsModal').classList.remove('open')">Закрити</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const STEPS = [
+  {id:'watch',   icon:'🎬', label:'Watch'},
+  {id:'words',   icon:'📚', label:'Слова'},
+  {id:'conv1',   icon:'🎧', label:'Розмова 1'},
+  {id:'conv2',   icon:'🎧', label:'Розмова 2'},
+  {id:'conv3',   icon:'🎧', label:'Розмова 3'},
+  {id:'conv4',   icon:'🎧', label:'Розмова 4'},
+  {id:'puzzle',  icon:'🧩', label:'Пазл'},
+  {id:'reading', icon:'📖', label:'Читання'},
+  {id:'cards',   icon:'🃏', label:'Картки'},
+  {id:'speaking',icon:'🗣️', label:'Говоримо'},
+];
+
+const VOCAB = [
+  {en:'ID',                       ua:'посвідчення особи'},
+  {en:'Here it is.',              ua:'Ось, будь ласка.'},
+  {en:'sign',                     ua:'підписати'},
+  {en:'Certainly.',               ua:'Звичайно.'},
+  {en:'order',                    ua:'замовлення / замовити'},
+  {en:'diet soda',                ua:'дієтична газована вода'},
+  {en:'Anything else?',           ua:'Щось іще?'},
+  {en:'Can I interest you in',    ua:'Можливо, вас зацікавить…'},
+  {en:'on the side',              ua:'на гарнір'},
+  {en:'fries',                    ua:'картопля фрі'},
+  {en:'That will do.',            ua:'Цього буде достатньо.'},
+  {en:'without cream',            ua:'без вершків'},
+  {en:'receipt',                  ua:'чек / квитанція'},
+];
+
+const CONVS = [
+  {
+    title:'Розмова 1 — Currency Exchange',
+    img:'A2-20-1-Can-Requests.jpg',
+    audio:'A2-20-1-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-1-Can-Requests.mp3',
+    questions:[
+      {q:'Як звуть чоловіка?',
+       opts:['Tom Smith','Tom Wilson','Bob Wilson','Tom Jackson'], ans:1},
+      {q:'Що жінка просить чоловіка показати?',
+       opts:['Паспорт','Квиток','ID / посвідчення особи','Кредитну картку'], ans:2},
+      {q:'Що жінка просить чоловіка зробити в кінці?',
+       opts:['Заплатити','Зачекати','Підписатися','Сісти'], ans:2},
+    ]
+  },
+  {
+    title:'Розмова 2 — Fast Food',
+    img:'A2-20-2-Can-Requests.jpg',
+    audio:'A2-20-2-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-2-Can-Requests.mp3',
+    questions:[
+      {q:'Що замовляє жінка поїсти?',
+       opts:['Бургер','Піцу','Сендвіч з куркою','Салат'], ans:2},
+      {q:'Що жінка замовляє до пиття?',
+       opts:['Каву','Воду','Апельсиновий сік','Дієтичну газовану воду'], ans:3},
+      {q:'Що жінка замовляє на гарнір?',
+       opts:['Салат','Суп','Картоплю фрі','Цибулеві кільця'], ans:2},
+    ]
+  },
+  {
+    title:'Розмова 3 — Office Break Room',
+    img:'A2-20-3-Can-Requests.jpg',
+    audio:'A2-20-3-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-3-Can-Requests.mp3',
+    questions:[
+      {q:'Куди жінка запрошує Боба?',
+       opts:['На зустріч','На вечірку','На вечерю','В кіно'], ans:1},
+      {q:'Що Боб просить спочатку?',
+       opts:['Її email','Її адресу','Її номер телефону','Карту'], ans:1},
+      {q:'Як жінка надішле інформацію?',
+       opts:['Через SMS','По телефону','Електронною поштою','Особисто'], ans:2},
+    ]
+  },
+  {
+    title:'Розмова 4 — Café',
+    img:'A2-20-4-Can-Requests.jpg',
+    audio:'A2-20-4-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-4-Can-Requests.mp3',
+    questions:[
+      {q:'Що замовляє чоловік?',
+       opts:['Каву','Чай','Cafe mocha','Латте'], ans:2},
+      {q:'Як чоловік хоче свій напій?',
+       opts:['З цукром','З додатковими вершками','Без вершків','Холодним'], ans:2},
+      {q:'Як чоловік платить?',
+       opts:['Готівкою','Дебетовою карткою','Кредитною карткою','Через додаток'], ans:1},
+    ]
+  },
+];
+
+const PUZZLES = [
+  {
+    title:'Розмова 1',
+    audio:'A2-20-1-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-1-Can-Requests.mp3',
+    bank:['get','see','it is','sign','take','have'],
+    lines:[
+      {type:'text', text:'Woman: Hello. Can I '},
+      {type:'gap',  ans:'get'},
+      {type:'text', text:' your name?'},
+      {type:'br'},
+      {type:'text', text:'Man: Yes. My name is Tom Wilson.'},
+      {type:'br'},
+      {type:'text', text:'Woman: Great. And can I '},
+      {type:'gap',  ans:'see'},
+      {type:'text', text:' your ID?'},
+      {type:'br'},
+      {type:'text', text:'Man: Sure. Here '},
+      {type:'gap',  ans:'it is'},
+      {type:'text', text:'.'},
+      {type:'br'},
+      {type:'text', text:'Woman: Thanks. And can you '},
+      {type:'gap',  ans:'sign'},
+      {type:'text', text:' here?'},
+      {type:'br'},
+      {type:'text', text:'Man: Certainly.'},
+    ]
+  },
+  {
+    title:'Розмова 2',
+    audio:'A2-20-2-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-2-Can-Requests.mp3',
+    bank:['Can','can','interest','get','take','order'],
+    lines:[
+      {type:'text', text:'Man: Hello! '},
+      {type:'gap',  ans:'Can'},
+      {type:'text', text:' I take your order?'},
+      {type:'br'},
+      {type:'text', text:'Woman: Yes, '},
+      {type:'gap',  ans:'can'},
+      {type:'text', text:' I get the chicken sandwich?'},
+      {type:'br'},
+      {type:'text', text:'Man: Certainly. And can I get you something to drink?'},
+      {type:'br'},
+      {type:'text', text:'Woman: Yes, can I get a diet soda, please?'},
+      {type:'br'},
+      {type:'text', text:'Man: Sure. Anything else? Can I '},
+      {type:'gap',  ans:'interest'},
+      {type:'text', text:' you in something on the side?'},
+      {type:'br'},
+      {type:'text', text:'Woman: Yes, can I '},
+      {type:'gap',  ans:'get'},
+      {type:'text', text:' some fries with that?'},
+      {type:'br'},
+      {type:'text', text:'Man: Of course. Anything else?'},
+      {type:'br'},
+      {type:'text', text:'Woman: No, that will do.'},
+    ]
+  },
+  {
+    title:'Розмова 3',
+    audio:'A2-20-3-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-3-Can-Requests.mp3',
+    bank:['come','email','work','put','call','send'],
+    lines:[
+      {type:'text', text:'Woman: So Bob, can you '},
+      {type:'gap',  ans:'come'},
+      {type:'text', text:' to the party?'},
+      {type:'br'},
+      {type:'text', text:'Man: Yes, I can, but can I get your address?'},
+      {type:'br'},
+      {type:'text', text:"Woman: It's really long. Can I "},
+      {type:'gap',  ans:'email'},
+      {type:'text', text:' it to you?'},
+      {type:'br'},
+      {type:'text', text:'Man: That will '},
+      {type:'gap',  ans:'work'},
+      {type:'text', text:'. Oh, and can I get your number?'},
+      {type:'br'},
+      {type:'text', text:"Woman: Yes, it's 555-4343-3222."},
+      {type:'br'},
+      {type:'text', text:'Man: You know what, can you just '},
+      {type:'gap',  ans:'put'},
+      {type:'text', text:' it in the email?'},
+      {type:'br'},
+      {type:'text', text:'Woman: Sure. Can do.'},
+    ]
+  },
+  {
+    title:'Розмова 4',
+    audio:'A2-20-4-Can-Requests.mp3',
+    audioCDN:'https://elllo.org/Audio/SoundGrammar/A2-Audio4x/A2-20-4-Can-Requests.mp3',
+    bank:['without','pay','pick up','get','have','take'],
+    lines:[
+      {type:'text', text:'Woman: Hello! Can I help you?'},
+      {type:'br'},
+      {type:'text', text:'Man: Yes, can I get a cafe mocha, please?'},
+      {type:'br'},
+      {type:'text', text:"Woman: OK. And can I get your name? Man: It's Jason. And can I get that "},
+      {type:'gap',  ans:'without'},
+      {type:'text', text:' cream?'},
+      {type:'br'},
+      {type:'text', text:"Woman: Of course. Anything else? Man: Yeah, can I get one of these muffins?"},
+      {type:'br'},
+      {type:'text', text:"Woman: Sure. That comes to $5.45."},
+      {type:'br'},
+      {type:'text', text:'Man: Great. Can I '},
+      {type:'gap',  ans:'pay'},
+      {type:'text', text:' by debit card?'},
+      {type:'br'},
+      {type:'text', text:'Woman: You sure can. Man: Awesome! And can I get a receipt?'},
+      {type:'br'},
+      {type:'text', text:"Woman: Of course. Here's your receipt. Man: Thanks."},
+      {type:'br'},
+      {type:'text', text:'Woman: You can '},
+      {type:'gap',  ans:'pick up'},
+      {type:'text', text:' your order over there. Man: OK.'},
+    ]
+  },
+];
+
+const TRANSCRIPTS = [
+  {title:'Розмова 1 — Currency Exchange', lines:[
+    '<strong>Woman:</strong> Hello. Can I get your name?',
+    '<strong>Man:</strong> Yes. My name is Tom Wilson.',
+    '<strong>Woman:</strong> Great. And can I see your ID?',
+    '<strong>Man:</strong> Sure. Here it is.',
+    '<strong>Woman:</strong> Thanks. And can you sign here?',
+    '<strong>Man:</strong> Certainly.',
+  ]},
+  {title:'Розмова 2 — Fast Food', lines:[
+    '<strong>Man:</strong> Hello! Can I take your order?',
+    '<strong>Woman:</strong> Yes, can I get the chicken sandwich?',
+    '<strong>Man:</strong> Certainly. And can I get you something to drink?',
+    '<strong>Woman:</strong> Yes, can I get a diet soda, please?',
+    '<strong>Man:</strong> Sure. Anything else? Can I interest you in something on the side?',
+    '<strong>Woman:</strong> Yes, can I get some fries with that?',
+    '<strong>Man:</strong> Of course. Anything else?',
+    '<strong>Woman:</strong> No, that will do.',
+  ]},
+  {title:'Розмова 3 — Office Break Room', lines:[
+    '<strong>Woman:</strong> So Bob, can you come to the party?',
+    '<strong>Man:</strong> Yes, I can, but can I get your address?',
+    '<strong>Woman:</strong> It\'s really long. Can I email it to you?',
+    '<strong>Man:</strong> That will work. Oh, and can I get your number?',
+    '<strong>Woman:</strong> Yes, it\'s 555-4343-3222.',
+    '<strong>Man:</strong> You know what, can you just put it in the email?',
+    '<strong>Woman:</strong> Sure. Can do.',
+  ]},
+  {title:'Розмова 4 — Café', lines:[
+    '<strong>Woman:</strong> Hello! Can I help you?',
+    '<strong>Man:</strong> Yes, can I get a cafe mocha, please?',
+    '<strong>Woman:</strong> OK. And can I get your name?',
+    '<strong>Man:</strong> It\'s Jason. And can I get that without cream?',
+    '<strong>Woman:</strong> Of course. Anything else?',
+    '<strong>Man:</strong> Yeah, can I get one of these muffins?',
+    '<strong>Woman:</strong> Sure. That comes to $5.45.',
+    '<strong>Man:</strong> Great. Can I pay by debit card?',
+    '<strong>Woman:</strong> You sure can.',
+    '<strong>Man:</strong> Awesome! And can I get a receipt?',
+    '<strong>Woman:</strong> Of course. Here\'s your receipt.',
+    '<strong>Man:</strong> Thanks.',
+    '<strong>Woman:</strong> You can pick up your order over there.',
+    '<strong>Man:</strong> OK.',
+  ]},
+];
+
+const FLASHCARDS = [
+  {en:'Can I get your name?',           ua:'Можу дізнатись ваше ім\'я?'},
+  {en:'Here it is.',                    ua:'Ось, будь ласка.'},
+  {en:'Can you sign here?',             ua:'Чи можете ви підписати тут?'},
+  {en:'Certainly.',                     ua:'Звичайно.'},
+  {en:'Can I take your order?',         ua:'Можу прийняти ваше замовлення?'},
+  {en:'Can I interest you in something on the side?', ua:'Можливо, вас зацікавить щось на гарнір?'},
+  {en:'That will do.',                  ua:'Цього буде достатньо.'},
+  {en:'Can you come to the party?',     ua:'Ти можеш прийти на вечірку?'},
+  {en:'Can I email it to you?',         ua:'Можу надіслати це електронною поштою?'},
+  {en:'That will work.',                ua:'Це підійде / так буде добре.'},
+  {en:'Can I pay by debit card?',       ua:'Можна оплатити дебетовою карткою?'},
+  {en:'Can I get a receipt?',           ua:'Можна чек?'},
+];
+
+const SPEAKING = [
+  {
+    title:'Діалог 1 з 4',
+    note:'🤝 Парна розмова — обидва читають свій текст',
+    interview:false,
+    lines:[
+      {role:'Студент А', text:'Вибачте, можу я зробити замовлення?'},
+      {role:'Студент Б', text:'Так, звичайно! Що ви хочете?'},
+      {role:'Студент А', text:'Можна мені сендвіч з куркою?'},
+      {role:'Студент Б', text:'Звичайно. Щось іще?'},
+      {role:'Студент А', text:'Так, можна мені щось на гарнір?'},
+      {role:'Студент Б', text:'Можу запропонувати вам картоплю фрі.'},
+      {role:'Студент А', text:'Чудово! І можна мені дієтичну газовану воду?'},
+      {role:'Студент Б', text:'Так. Ось ваше замовлення. Чек потрібен?'},
+    ]
+  },
+  {
+    title:'Діалог 2 з 4',
+    note:'🤝 Парна розмова — обидва читають свій текст',
+    interview:false,
+    lines:[
+      {role:'Студент А', text:'Привіт! Можу я взяти твою ручку?'},
+      {role:'Студент Б', text:'Звичайно, ось вона.'},
+      {role:'Студент А', text:'Дякую. І можу я зробити ксерокопію?'},
+      {role:'Студент Б', text:'Так, звичайно. Принтер он там.'},
+      {role:'Студент А', text:'Дякую. Можу я залишити свої речі тут?'},
+      {role:'Студент Б', text:'Так, без проблем.'},
+      {role:'Студент А', text:'Дуже дякую! Можу я повернути ручку трохи пізніше?'},
+      {role:'Студент Б', text:'Звичайно, не поспішай.'},
+    ]
+  },
+  {
+    title:'Діалог 3 з 4',
+    note:'🎤 Студент А перекладає запитання англійською → Студент Б відповідає про себе',
+    interview:true,
+    lines:[
+      {role:'Студент А', text:'Ти любиш ходити в кафе?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Що ти зазвичай замовляєш?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Ти п\'єш каву з молоком чи без?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Ти берешь чек після замовлення?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Як ти платиш — карткою чи готівкою?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Ти коли-небудь замовляв каву без вершків?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Яка твоя улюблена кава чи напій у кафе?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Ти любиш замовляти щось поїсти разом з кавою?'},
+      {role:'Студент Б', blank:true},
+    ]
+  },
+  {
+    title:'Діалог 4 з 4',
+    note:'🎤 Студент А перекладає запитання англійською → Студент Б відповідає про себе',
+    interview:true,
+    lines:[
+      {role:'Студент А', text:'Ти часто ходиш у ресторани?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Що ти зазвичай замовляєш?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Ти замовляєш щось на гарнір?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Яку їжу ти замовляєш в ресторані найчастіше?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Ти просиш рахунок відразу чи в кінці?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Тобі подобається фаст-фуд?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Ти коли-небудь замовляв дієтичний напій?'},
+      {role:'Студент Б', blank:true},
+      {role:'Студент А', text:'Яка твоя улюблена страва у ресторані?'},
+      {role:'Студент Б', blank:true},
+    ]
+  },
+];
+
+// ============================================================
+// SCORING
+// ============================================================
+const correctMap   = {};
+const quizAnswered = {};
+const quizScores   = {};
+const puzzleScores = {};
+
+// ============================================================
+// STEPPER
+// ============================================================
+(function buildStepper(){
+  const st = document.getElementById('stepper');
+  STEPS.forEach((s,i)=>{
+    const b = document.createElement('button');
+    b.className='step-btn';
+    b.id='sbtn-'+i;
+    b.innerHTML='<span class="sicon">'+s.icon+'</span><span>'+s.label+'</span>';
+    b.onclick=()=>goStep(i);
+    st.appendChild(b);
+  });
+})();
+
+function goStep(i){
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.step-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+i).classList.add('active');
+  document.getElementById('sbtn-'+i).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function markDone(i){
+  const b=document.getElementById('sbtn-'+i);
+  if(b) b.classList.add('done');
+}
+
+// ============================================================
+// VOCAB
+// ============================================================
+(function buildVocab(){
+  const g=document.getElementById('vocabGrid');
+  let h='';
+  VOCAB.forEach(v=>{
+    const esc=v.en.replace(/'/g,"\\'");
+    h+='<div class="vocab-item">' +
+       '<div class="vocab-word">' + v.en +
+         '<div class="vocab-ua">' + v.ua + '</div>' +
+       '</div>' +
+       '<button class="speak-btn" onclick="speak(\'' + esc + '\')">🔊</button>' +
+       '</div>';
+  });
+  g.innerHTML=h;
+})();
+
+function speak(t){
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='en-US'; u.rate=0.85;
+  speechSynthesis.speak(u);
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+(function buildQuizzes(){
+  CONVS.forEach((c,ci)=>{
+    const cont=document.getElementById('quiz-container-'+ci);
+    let h='';
+    c.questions.forEach((q,qi)=>{
+      const qKey='q'+(ci+1);
+      h+='<div class="quiz-q"><p>'+(qi+1)+'. '+q.q+'</p><div class="quiz-opts">';
+      q.opts.forEach((o,oi)=>{
+        h+='<button class="quiz-opt" onclick="answerQuiz(\''+qKey+'\','+qi+','+oi+','+q.ans+','+ci+',this)">'+o+'</button>';
+      });
+      h+='</div></div>';
+    });
+    cont.innerHTML=h;
+  });
+})();
+
+function answerQuiz(qKey,qi,oi,ans,ci,btn){
+  const ck=qKey+'-'+qi;
+  if(quizAnswered[ck]) return;
+  quizAnswered[ck]=true;
+  correctMap[ck]=(oi===ans);
+  const allOpts=btn.parentElement.querySelectorAll('.quiz-opt');
+  allOpts.forEach(b=>b.disabled=true);
+  if(oi===ans){
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    allOpts[ans].classList.add('correct');
+  }
+  const total=CONVS[ci].questions.length;
+  const allDone=Array.from({length:total},(_,k)=>!!quizAnswered[qKey+'-'+k]).every(Boolean);
+  if(allDone){
+    let got=0;
+    for(let k=0;k<total;k++) if(correctMap[qKey+'-'+k]) got++;
+    quizScores[qKey]={got,total};
+    updateFab();
+    markDone(ci+2);
+    const res=document.getElementById('qresult-'+ci);
+    res.style.display='block';
+    res.className='quiz-result '+(got===total?'pass':'fail');
+    res.innerHTML=(got===total?'🏆':'💪')+' Результат: '+got+'/'+total;
+  }
+}
+
+// ============================================================
+// PUZZLE
+// ============================================================
+function makeSel(ans, pi, bank){
+  const shuffled=[...bank].sort(()=>Math.random()-.5);
+  let o='<option value="">—</option>';
+  shuffled.forEach(w=>{ o+='<option value="'+w+'">'+w+'</option>'; });
+  return '<select class="pzl-sel" data-ans="'+ans+'" data-pi="'+pi+'">' + o + '</select>';
+}
+
+(function buildPuzzles(){
+  const cont=document.getElementById('pzl-container');
+  let html='';
+  PUZZLES.forEach((pz,pi)=>{
+    const pKey='p'+(pi+1);
+    let lh='<div class="pzl-line">';
+    pz.lines.forEach(tok=>{
+      if(tok.type==='text') lh+='<span class="pzl-word">'+tok.text+'</span>';
+      else if(tok.type==='gap') lh+=makeSel(tok.ans, pi, pz.bank);
+      else if(tok.type==='br') lh+='</div><div class="pzl-line">';
+    });
+    lh+='</div>';
+    html+='<div class="card" id="pzl-card-'+pi+'">' +
+      '<div style="font-weight:800;font-size:15px;margin-bottom:14px">'+pz.title+'</div>' +
+      lh +
+      '<div class="pzl-audio-label">💡 Якщо треба — прослухай аудіо ще раз — '+pz.title+'</div>' +
+      '<div id="pzl-aud-'+pi+'"></div>' +
+      '<button class="check-btn" onclick="checkPuzzle('+pi+',\''+pKey+'\')">Перевірити</button>' +
+      '<div class="pzl-score" id="pzl-score-'+pi+'"></div>' +
+      '</div>';
+  });
+  cont.innerHTML=html;
+
+  // Build audio via createElement (not innerHTML)
+  PUZZLES.forEach((pz,pi)=>{
+    const wrap=document.getElementById('pzl-aud-'+pi);
+    const aud=document.createElement('audio');
+    aud.controls=true;
+    aud.style.cssText='display:block;width:100%;margin-bottom:12px';
+    const s1=document.createElement('source'); s1.src=pz.audio;
+    const s2=document.createElement('source'); s2.src=pz.audioCDN;
+    aud.appendChild(s1); aud.appendChild(s2);
+    wrap.appendChild(aud);
+  });
+})();
+
+function checkPuzzle(pi, pKey){
+  const card=document.getElementById('pzl-card-'+pi);
+  const sels=card.querySelectorAll('.pzl-sel');
+  let got=0, total=sels.length;
+  sels.forEach(sel=>{
+    const ans=sel.dataset.ans;
+    if(sel.value===ans){ sel.className='pzl-sel ok'; got++; }
+    else { sel.className='pzl-sel err'; }
+  });
+  puzzleScores[pKey]={got,total};
+  updateFab();
+  const sc=document.getElementById('pzl-score-'+pi);
+  sc.innerHTML='<span style="color:'+(got===total?'var(--green)':'var(--red)')+'">'+
+    (got===total?'🏆':'💪')+' '+got+'/'+total+'</span>';
+  if(got===total) markDone(6);
+}
+
+// ============================================================
+// READING
+// ============================================================
+(function buildReading(){
+  const cont=document.getElementById('reading-slides');
+  TRANSCRIPTS.forEach((tr,i)=>{
+    const d=document.createElement('div');
+    d.className='slide'+(i===0?' active':'');
+    d.id='rslide'+i;
+    let h='<div class="section-label">'+tr.title+'</div><div class="transcript">';
+    tr.lines.forEach(l=>{ h+='<p>'+l+'</p>'; });
+    h+='</div>';
+    d.innerHTML=h;
+    cont.appendChild(d);
+  });
+})();
+
+// ============================================================
+// FLASHCARDS
+// ============================================================
+(function buildFlashcards(){
+  const g=document.getElementById('flipGrid');
+  let h='';
+  FLASHCARDS.forEach((c,i)=>{
+    h+='<div class="flip-card" id="fc'+i+'" onclick="flipCard('+i+')">' +
+       '<div class="flip-inner">' +
+       '<div class="flip-front"><div class="fe">'+c.en+'</div><div class="fhint">🇬🇧 Перекладай українською</div></div>' +
+       '<div class="flip-back"><div class="fu">'+c.ua+'</div></div>' +
+       '</div></div>';
+  });
+  g.innerHTML=h;
+})();
+
+function flipCard(i){ document.getElementById('fc'+i).classList.toggle('flipped'); }
+function flipAll(){
+  const cards=document.querySelectorAll('.flip-card');
+  const anyFlipped=document.querySelector('.flip-card.flipped');
+  cards.forEach(c=>{ if(anyFlipped) c.classList.remove('flipped'); else c.classList.add('flipped'); });
+}
+
+// ============================================================
+// SPEAKING
+// ============================================================
+(function buildSpeaking(){
+  const cont=document.getElementById('speaking-slides');
+  SPEAKING.forEach((sp,i)=>{
+    const d=document.createElement('div');
+    d.className='slide'+(i===0?' active':'');
+    d.id='spslide'+i;
+    let h='<div class="section-label" style="margin-bottom:10px">'+sp.title+'</div>';
+    if(sp.note) h+='<div class="sp-interview-note">'+sp.note+'</div>';
+    sp.lines.forEach(ln=>{
+      h+='<div class="sp-card"><div class="sp-role">'+ln.role+'</div><div class="sp-text">';
+      if(ln.blank) h+='<span class="sp-blank">відповідає про себе англійською...</span>';
+      else h+=ln.text;
+      h+='</div></div>';
+    });
+    d.innerHTML=h;
+    cont.appendChild(d);
+  });
+})();
+
+// ============================================================
+// CAROUSEL
+// ============================================================
+const carState={r:0,sp:0};
+
+function carNav(id,dir){
+  carState[id]=Math.max(0,Math.min(3,carState[id]+dir));
+  const idx=carState[id];
+  const prefix=id==='r'?'rslide':'spslide';
+  document.querySelectorAll('[id^="'+prefix+'"]').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.getElementById(id+'prev').disabled=idx===0;
+  document.getElementById(id+'next').disabled=idx===3;
+  document.getElementById(id+'counter').textContent=(idx+1)+' / 4';
+  if(id==='r' && idx===3) markDone(7);
+  if(id==='sp' && idx===3) markDone(9);
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function updateFab(){
+  let g=0,t=0;
+  Object.values(quizScores).forEach(s=>{if(s){g+=s.got;t+=s.total;}});
+  Object.values(puzzleScores).forEach(s=>{if(s){g+=s.got;t+=s.total;}});
+  document.getElementById('fabScore').textContent=g+'/'+t;
+}
+
+function openResults(){
+  let rows='',g=0,t=0;
+  for(let i=1;i<=4;i++){
+    const s=quizScores['q'+i];
+    const v=s?s.got+'/'+s.total:'—';
+    if(s){g+=s.got;t+=s.total;}
+    rows+='<tr><td>Quiz '+i+'</td><td>'+v+'</td></tr>';
+  }
+  for(let i=1;i<=4;i++){
+    const s=puzzleScores['p'+i];
+    const v=s?s.got+'/'+s.total:'—';
+    if(s){g+=s.got;t+=s.total;}
+    rows+='<tr><td>Puzzle '+i+'</td><td>'+v+'</td></tr>';
+  }
+  document.getElementById('resultsBody').innerHTML=rows;
+  const pct=t>0?Math.round(g/t*100):0;
+  const medal=pct>=90?'🏆':pct>=70?'🌟':pct>=50?'👍':'💪';
+  document.getElementById('resultsTotal').textContent=medal+' '+g+'/'+t+' — '+pct+'%';
+  let txt='A2-20 Can — Requests\n'+'─'.repeat(28)+'\n';
+  for(let i=1;i<=4;i++){const s=quizScores['q'+i]; txt+='Quiz '+i+': '+(s?s.got+'/'+s.total:'—')+'\n';}
+  for(let i=1;i<=4;i++){const s=puzzleScores['p'+i]; txt+='Puzzle '+i+': '+(s?s.got+'/'+s.total:'—')+'\n';}
+  txt+='─'.repeat(28)+'\nЗагалом: '+g+'/'+t+' ('+pct+'%) '+medal;
+  document.getElementById('resultsText').value=txt;
+  document.getElementById('resultsModal').classList.add('open');
+}
+
+// Start on step 0
+goStep(0);
+</script>
+</body>
+</html>
